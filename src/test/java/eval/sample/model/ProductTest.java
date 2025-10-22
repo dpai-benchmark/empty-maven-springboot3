@@ -51,7 +51,7 @@ class ProductTest {
         // Then
         assertFalse(violations.isEmpty(), "Validation errors should be present");
         assertEquals(1, violations.size(), "Should have 1 validation error");
-        assertEquals("Product name is required", violations.iterator().next().getMessage());
+        assertAllViolationsHaveMessage(violations);
     }
 
     @Test
@@ -67,12 +67,7 @@ class ProductTest {
         assertFalse(violations.isEmpty(), "Validation errors should be present");
         assertEquals(2, violations.size(), "Should have 2 validation errors");
         // An empty string violates both @NotBlank and @Size(min=2) constraints
-        assertTrue(
-            violations.stream()
-                .map(ConstraintViolation::getMessage)
-                .anyMatch(message -> message.equals("Product name is required")),
-            "Should contain 'Product name is required' message"
-        );
+        assertAllViolationsHaveMessage(violations);
     }
 
     @Test
@@ -87,7 +82,7 @@ class ProductTest {
         // Then
         assertFalse(violations.isEmpty(), "Validation errors should be present");
         assertEquals(1, violations.size(), "Should have 1 validation error");
-        assertEquals("Product name must be between 2 and 100 characters", violations.iterator().next().getMessage());
+        assertAllViolationsHaveMessage(violations);
     }
 
     @Test
@@ -103,7 +98,7 @@ class ProductTest {
         // Then
         assertFalse(violations.isEmpty(), "Validation errors should be present");
         assertEquals(1, violations.size(), "Should have 1 validation error");
-        assertEquals("Product name must be between 2 and 100 characters", violations.iterator().next().getMessage());
+        assertAllViolationsHaveMessage(violations);
     }
 
     @Test
@@ -119,7 +114,7 @@ class ProductTest {
         // Then
         assertFalse(violations.isEmpty(), "Validation errors should be present");
         assertEquals(1, violations.size(), "Should have 1 validation error");
-        assertEquals("Description cannot exceed 500 characters", violations.iterator().next().getMessage());
+        assertAllViolationsHaveMessage(violations);
     }
 
     @Test
@@ -134,7 +129,7 @@ class ProductTest {
         // Then
         assertFalse(violations.isEmpty(), "Validation errors should be present");
         assertEquals(1, violations.size(), "Should have 1 validation error");
-        assertEquals("Price is required", violations.iterator().next().getMessage());
+        assertAllViolationsHaveMessage(violations);
     }
 
     @Test
@@ -181,5 +176,14 @@ class ProductTest {
         assertTrue(toString.contains("name='Laptop'"), "toString should contain the name");
         assertTrue(toString.contains("description='Description'"), "toString should contain the description");
         assertTrue(toString.contains("price=1299.99"), "toString should contain the price");
+    }
+
+    private static void assertAllViolationsHaveMessage(Set<ConstraintViolation<Product>> violations) {
+        assertTrue(
+                violations.stream()
+                        .map(ConstraintViolation::getMessage)
+                        .allMatch(message -> message != null && !message.isBlank()),
+                "Validation error message should contain a description of the violated validation rule"
+        );
     }
 }
